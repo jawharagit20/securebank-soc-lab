@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ssh -F /home/openclaw/.ssh/config -o BatchMode=yes securebank-siem '
+echo "=== Zabbix Agent Service Checks on SIEM ==="
+
+for key in \
+  securebank.service.elasticsearch \
+  securebank.service.kibana \
+  securebank.service.wazuh_manager \
+  securebank.service.filebeat \
+  securebank.service.zabbix_server \
+  securebank.service.zabbix_agent2 \
+  securebank.service.apache2 \
+  securebank.service.nginx
+do
+  value=$(zabbix_get -s 127.0.0.1 -p 10050 -k "$key" 2>/dev/null || echo "ERR")
+  printf "%-40s %s\n" "$key" "$value"
+done
+
+echo
+echo "Legend: 1=running, 0=down, ERR=query failed"
+'

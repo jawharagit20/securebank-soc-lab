@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SSH=(ssh -F /home/openclaw/.ssh/config -o BatchMode=yes -o ConnectTimeout=5)
+
+echo "=== SecureBank Lab Status ==="
+echo
+
+echo "[SIEM services]"
+"${SSH[@]}" securebank-siem '
+for s in elasticsearch kibana wazuh-manager filebeat zabbix-server zabbix-agent2 apache2 nginx; do
+  printf "%-18s " "$s"
+  systemctl is-active "$s" || true
+done
+'
+
+echo
+echo "[WEB services]"
+"${SSH[@]}" securebank-web '
+for s in apache2 zabbix-agent2 wazuh-agent ssh; do
+  printf "%-18s " "$s"
+  systemctl is-active "$s" || true
+done
+'
+
+echo
+echo "[Forwarded ports via Windows/ZeroTier]"
+nc -zvw2 192.168.194.240 25601 >/dev/null 2>&1 && echo "Kibana  25601: OK" || echo "Kibana  25601: FAIL"
+nc -zvw2 192.168.194.240 28080 >/dev/null 2>&1 && echo "Zabbix  28080: OK" || echo "Zabbix  28080: FAIL"
+nc -zvw2 192.168.194.240 22129 >/dev/null 2>&1 && echo "SIEM SSH 22129: OK" || echo "SIEM SSH 22129: FAIL"
+nc -zvw2 192.168.194.240 22130 >/dev/null 2>&1 && echo "WEB SSH  22130: OK" || echo "WEB SSH  22130: FAIL"

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LINES="${1:-80}"
+
+ssh -F /home/openclaw/.ssh/config -o BatchMode=yes securebank-siem \
+  "sudo tail -n '$LINES' /var/log/securebank-autofix.log"

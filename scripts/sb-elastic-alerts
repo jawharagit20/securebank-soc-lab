@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MINUTES="${1:-60}"
+ELASTIC_AUTH="${ELASTIC_AUTH:-}"
+
+if [[ -z "$ELASTIC_AUTH" ]]; then
+  echo "Set ELASTIC_AUTH to '<username>:<password>' before running this script."
+  exit 1
+fi
+
+printf -v remote_minutes "%q" "$MINUTES"
+printf -v remote_elastic_auth "%q" "$ELASTIC_AUTH"
+
+ssh -F /home/openclaw/.ssh/config -o BatchMode=yes securebank-siem \
+  "MINUTES=${remote_minutes} ELASTIC_AUTH=${remote_elastic_auth} bash -s" <<'REMOTE'
+set -euo pipefail
+
+curl -u "$ELASTIC_AUTH" -s -H 'Content-Type: application/json' \
+  -X GET 'http://localhost:9200/.alerts-security.alerts-*/_search' \
+  -d "{
+    \"size\": 20,
+    \"sort\": [{\"@timestamp\": \"desc\"}],
+    \"_source\": [\"@timestamp\", \"kibana.alert.rule.name\", \"kibana.alert.severity\", \"kibana.alert.risk_score\", \"data.srcip\", \"source.ip\", \"agent.name\", \"rule.id\", \"rule.description\", \"kibana.alert.workflow_status\"],
+    \"query\": {\"range\": {\"@timestamp\": {\"gte\": \"now-${MINUTES}m\"}}}
+  }" | jq -r '
+    if (.hits.total.value // 0) == 0 then
+      "No Elastic Security alerts found in the selected time window."
+    else
+      "TIME\tSEVERITY\tRISK\tRULE\tSRC_IP\tAGENT\tRULE_ID\tSTATUS",
+      (.hits.hits[]._source |
+        [
+          .["@timestamp"],
+          (."kibana.alert.severity" // "-"),
+          ((."kibana.alert.risk_score" // "-")|tostring),
+          (."kibana.alert.rule.name" // "-"),
+          (.data.srcip // .source.ip // "-"),
+          (.agent.name // "-"),
+          (.rule.id // "-"),
+          (."kibana.alert.workflow_status" // "-")
+        ] | @tsv
+      )
+    end'
+REMOTE

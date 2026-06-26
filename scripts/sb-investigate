@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "############################"
+echo "# SecureBank Lab Status"
+echo "############################"
+/usr/local/bin/sb-status || true
+
+echo
+echo "############################"
+echo "# Zabbix Service Checks"
+echo "############################"
+/usr/local/bin/sb-zabbix-service-checks || true
+
+echo
+echo "############################"
+echo "# Recent Elastic Alerts"
+echo "############################"
+/usr/local/bin/sb-elastic-alerts 120 || true
+
+echo
+echo "############################"
+echo "# Recent Autofix Log"
+echo "############################"
+/usr/local/bin/sb-autofix-log 40 || true

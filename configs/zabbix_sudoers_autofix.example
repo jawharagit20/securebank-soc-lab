@@ -1,0 +1,12 @@
+# Example sudoers file for Zabbix autofix bridge.
+# Install as: /etc/sudoers.d/securebank-zabbix-autofix
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl is-active filebeat
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl restart filebeat
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl is-active kibana
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl restart kibana
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl is-active zabbix-agent2
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl restart zabbix-agent2
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl is-active apache2
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl restart apache2
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl is-active nginx
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx

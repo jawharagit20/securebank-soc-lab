@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+target="${1:-}"
+shift || true
+
+if [[ $# -eq 0 ]]; then
+  echo "Usage: sb-run <siem|web> '<command>'"
+  exit 1
+fi
+
+case "$target" in
+  siem) host="securebank-siem" ;;
+  web)  host="securebank-web" ;;
+  *)
+    echo "Unknown target: $target"
+    echo "Allowed targets: siem, web"
+    exit 1
+    ;;
+esac
+
+ssh -F /home/openclaw/.ssh/config \
+  -o BatchMode=yes \
+  -o ConnectTimeout=10 \
+  "$host" "$*"

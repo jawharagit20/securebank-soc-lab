@@ -1,0 +1,14 @@
+# Example SSH config for /home/openclaw/.ssh/config
+Host securebank-siem
+    HostName 192.168.194.240
+    Port 22129
+    User siem
+    IdentityFile /home/openclaw/.ssh/securebank_lab
+    StrictHostKeyChecking accept-new
+
+Host securebank-web
+    HostName 192.168.194.240
+    Port 22130
+    User web
+    IdentityFile /home/openclaw/.ssh/securebank_lab
+    StrictHostKeyChecking accept-new
